@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.so
+.venv/
+venv/
+env/
+.venv/
+.env
+
+# Data & outputs (keep raw; ignore large intermediates by default)
+data/working/
+data/processed/
+auto-ml/runmeta/
+auto-ml/leaderboards/
+auto-ml/artifacts/
+auto-ml/logs/
+models/staging/
+models/production/
+reports/runs/
+
+# OS/editor noise
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp

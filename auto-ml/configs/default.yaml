@@ -1,0 +1,35 @@
+# auto-ml MVP Config (v1)
+dataset:
+  path: "data/raw/sample.csv"        # change to your dataset
+  format: "csv"                      # csv | parquet
+  target: "target"                   # name of target column
+  problem_type: "classification"     # classification | regression
+  index_column: null                 # optional
+  timestamp_column: null             # optional (enables time-aware split)
+
+metric:
+  primary: "roc_auc"                 # cls: roc_auc|pr_auc|f1|accuracy|log_loss ; reg: rmse|mae|r2
+  secondary: ["accuracy"]            # tie-breakers (optional)
+
+split:
+  strategy: "stratified_kfold"       # kfold | stratified_kfold | time_series_blocked
+  n_folds: 3
+  random_seed: 42
+
+search:
+  model_families: ["linear", "random_forest", "gradient_boosting"]  # MVP scope
+  max_trials: 20
+  early_stop: false
+
+budget:
+  wall_clock_minutes: 30
+  max_parallel: 1
+
+constraints:
+  max_inference_latency_ms: null
+  max_model_size_mb: null
+
+output:
+  run_name: null                     # optional label; otherwise use run_id
+  report_format: "md"                # md | html
+  paths: {}                          # optional overrides for output directories

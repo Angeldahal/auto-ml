@@ -1,0 +1,66 @@
+auto-ml MVP — Flow Diagram (ASCII)
+
+[Start Run]
+   |
+   V
+[Load Config]
+   |
+   V
+[Dataset Ingestion]
+  - Read data/raw file(s)
+  - Compute dataset fingerprint (sha256)
+  - Infer schema (numeric/categorical/datetime/text)
+  - Profile (rows, cols, missing%, target balance)
+  -> Save run meta (auto-ml/runmeta/RUN__<id>.json)
+   |
+   V
+[Split Planner]
+  - Select strategy (kfold/stratified/time-aware)
+  - Generate fold indices
+  -> Save CV indices (auto-ml/artifacts/CV__<id>.json)
+   |
+   V
+[Preprocessing Graph]
+  - numeric: impute + scale (fit on train folds only)
+  - categorical: rare-bucket + encode (fit on train)
+  - datetime: simple extracts (optional MVP)
+   |
+   V
+[Baseline Evaluation]
+  - Train naive baseline (mean/majority)
+  - Record CV metrics
+  -> Update leaderboard
+   |
+   V
+[Model Search (bounded)]
+  - For each model family:
+      * iterate small hyperparam grid
+      * per trial:
+          - fit transforms on train-fold
+          - train model on train-fold
+          - eval on val-fold
+          - log metrics + params
+  - Aggregate CV means/stds
+  -> Update leaderboard
+   |
+   V
+[Select Winner]
+  - Rank by primary metric (+ secondary, constraints)
+  - Snapshot winner family + params
+   |
+   V
+[Finalize & Package]
+  - Refit transforms on full train set
+  - Train final model with chosen params
+  - Package artifact (transforms + model + metadata)
+  -> models/staging/MODEL__<id>.(pkl|bin)
+   |
+   V
+[Report Generation]
+  - Collate config, profile, CV scheme, leaderboard, winner summary
+  -> reports/runs/REPORT__<id>.(md|html)
+   |
+   V
+[End Run]
+
+LEAKAGE RULE: Any transform "fit" must be done ONLY on training folds, never on full data before CV.
